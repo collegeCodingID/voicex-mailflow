@@ -1,0 +1,20 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Database
+*.db
+*.sqlite3
+
+# Environment secrets
+.env
+.env.local
+
+# Node
+node_modules/
+.next/
+
+# AI model weights
+models/
+*.safetensors
