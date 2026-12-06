@@ -18,3 +18,8 @@ node_modules/
 # AI model weights
 models/
 *.safetensors
+
+# OAuth2 client secrets
+.env
+backend/.env
+backend/secrets/

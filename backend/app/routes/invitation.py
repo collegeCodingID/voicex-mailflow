@@ -218,3 +218,54 @@ def accept_invitation(
         "organization_id": invitation.organization_id,
         "role": invitation.role
     }
+
+
+
+@router.post("/organizations/{organization_id}/invitations/{invitation_id}/resend")
+def resend_invitation(
+    organization_id: int,
+    invitation_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_authenticated_user)
+):
+    # Verify organization membership
+    requester_membership = get_org_membership(
+        db, current_user.id, organization_id
+    )
+
+    if not requester_membership:
+        raise HTTPException(403, "You are not a member of this organization")
+
+    if requester_membership.role not in ["owner", "admin"]:
+        raise HTTPException(403, "You cannot resend invitations")
+
+    # Find the existing invitation
+    invitation = db.query(Invitation).filter(
+        Invitation.id == invitation_id,
+        Invitation.organization_id == organization_id
+    ).first()
+
+    if not invitation:
+        raise HTTPException(404, "Invitation not found")
+
+    if invitation.accepted_at is not None:
+        raise HTTPException(400, "Invitation already accepted")
+
+    # Generate a fresh token
+    token = secrets.token_urlsafe(32)
+    now = int(time.time())
+
+    invitation.token_hash = hash_token(token)
+    invitation.expires_at = now + INVITATION_EXPIRE_SECONDS
+
+    db.commit()
+    db.refresh(invitation)
+
+    return {
+        "message": "Invitation resent successfully",
+        "invitation_id": invitation.id,
+        "email": invitation.email,
+        "role": invitation.role,
+        "expires_at": invitation.expires_at,
+        "development_token": token
+    }
