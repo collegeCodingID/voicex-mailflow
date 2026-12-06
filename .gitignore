@@ -20,6 +20,5 @@ models/
 *.safetensors
 
 # OAuth2 client secrets
-.env
 backend/.env
 backend/secrets/
