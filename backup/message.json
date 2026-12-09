@@ -1,0 +1,12 @@
+[
+    {
+        "message": "you win a free iphone 18 pro max",
+        "result": "Spam",
+        "probability": "97.28%"
+    },
+    {
+        "message": "Are you understand AI?",
+        "result": "Not Spam",
+        "probability": "3.75%"
+    }
+]
